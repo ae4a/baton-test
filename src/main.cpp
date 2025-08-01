@@ -1,16 +1,17 @@
-#include <SDL2/SDL_events.h>
-#include <pocketsphinx.h>
-#include <spdlog/common.h>
-#include <spdlog/spdlog.h>
-#include <whisper.h>
-
 #include <chrono>
 #include <format>
+#include <string>
 #include <thread>
 
 #include "audio/capture.h"
+#include "audio/provider.h"
 #include "tokenizer/stream.h"
 #include "utils/context.h"
+#include <pocketsphinx.h>
+#include <SDL2/SDL_events.h>
+#include <spdlog/common.h>
+#include <spdlog/spdlog.h>
+#include <whisper.h>
 
 int main(void) {
   /*
@@ -37,45 +38,49 @@ int main(void) {
     while (true) {
       SDL_PollEvent(&e);
       switch (e.type) {
-        case SDL_QUIT:
-          ctx.close();
-          return;
-        default:
-          break;
+      case SDL_QUIT:
+        ctx.close();
+        return;
+      default:
+        break;
       }
     }
   });
 
   spdlog::info("1");
 
-  audio::async_capture audio{100000};
+  spdlog::info(std::to_string((int64)audio::CreateProvider()));
+
+  audio::async_capture audio {100000};
   audio.init(WHISPER_SAMPLE_RATE, 0);
 
-  std::vector<float> buf;  // Audio buffer
+  std::vector<float> buf; // Audio buffer
 
   // Avarage buffer for smoothness
   std::vector<float> avarageBuf(5);
-  size_t avaragePos = 0;
-  float avarage = 0;
+  size_t             avaragePos = 0;
+  float              avarage    = 0;
 
   spdlog::info("2");
 
   // Whisper
   decoder::stream_decoder dec(audio,
-                              decoder::stream_decoder_descriptor{
-                                  .stepMs = 1200,
-                                  .useGPU = true,
-                                  .printSpecial = true,
-                                  .useTimestamps = true,
-                                  .model{"./assets/models/ggml-tiny.en.bin"},
+                              decoder::stream_decoder_descriptor {
+                                .stepMs        = 1200,
+                                .useGPU        = true,
+                                .printSpecial  = true,
+                                .useTimestamps = true,
+                                .model {"./assets/models/ggml-tiny.en.bin"},
                               });
 
   audio.resume();
 
   spdlog::info("3");
 
-  while (!ctx.done()) dec.step(ctx);
-  
+  while (!ctx.done()) {
+    dec.step(ctx);
+  }
+
   spdlog::info("4");
 
   // Avarage sound volume example
@@ -99,8 +104,11 @@ int main(void) {
     avarage += avarageBuf[avaragePos];
     avaragePos = (avaragePos + 1) % avarageBuf.size();
 
-    spdlog::debug(std::format("{:6} :: {:5} | {:11.6f} | {:11.6f}", counter,
-                              buf.size(), sum, avarage));
+    spdlog::debug(std::format("{:6} :: {:5} | {:11.6f} | {:11.6f}",
+                              counter,
+                              buf.size(),
+                              sum,
+                              avarage));
     counter++;
     std::this_thread::sleep_for(std::chrono::milliseconds(50));
   }
