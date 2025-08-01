@@ -1,4 +1,4 @@
-cmake_minimum_required(VERSION 3.20)
+cmake_minimum_required(VERSION 3.15)
 
 project(baton)
 
@@ -21,6 +21,11 @@ FetchContent_Declare(fmt
   GIT_VERSION v11.2.0
 )
 
+FetchContent_Declare(spdlog
+  GIT_REPOSITORY https://github.com/gabime/spdlog
+  GET_VERSION v1.15.3
+)
+
 # FetchContent_Declare(raylib
 #   GIT_REPOSITORY https://github.com/raysan5/raylib
 #   GIT_VERSION v5.5
@@ -34,10 +39,9 @@ FetchContent_Declare(whisper
 FetchContent_Declare(sdl
   GIT_REPOSITORY https://github.com/libsdl-org/SDL
   GIT_TAG        release-3.2.18
-  GIT_SHALLOW    TRUE
 )
 
-FetchContent_MakeAvailable(sdl fmt whisper)
+FetchContent_MakeAvailable(spdlog sdl fmt whisper)
 
 target_include_directories(${PROJECT_NAME} PUBLIC ./src/)
 
