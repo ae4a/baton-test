@@ -2,14 +2,14 @@ cmake_minimum_required(VERSION 3.15)
 
 project(baton)
 
-file(GLOB_RECURSE SRCS "src/*.cpp")
-
-add_executable(${PROJECT_NAME} ${SRCS})
+add_executable(${PROJECT_NAME} src/main.cpp)
 
 # Setup language and env
 
 set_property(TARGET ${PROJECT_NAME} PROPERTY CXX_STANDARD 23)
 
+set(AUDIO_PROVIDER SDL)
+add_subdirectory(src/audio)
 
 # Libs
 
@@ -48,5 +48,9 @@ target_include_directories(${PROJECT_NAME} PUBLIC ./src/)
 # Setup libs
 option(BUILD_SHARED_LIBS "Build shared libraries" OFF)
 
+# Third party libs
 target_link_libraries(${PROJECT_NAME} PUBLIC fmt::fmt whisper SDL2)
+
+# Components
+target_link_libraries(${PROJECT_NAME} PRIVATE AudioProvider)
 

@@ -1,6 +1,5 @@
 #include <chrono>
 #include <format>
-#include <string>
 #include <thread>
 
 #include "audio/capture.h"
@@ -49,7 +48,8 @@ int main(void) {
 
   spdlog::info("1");
 
-  spdlog::info(std::to_string((int64)audio::CreateProvider()));
+  std::unique_ptr audioProvider = audio::provider_factory::create();
+  spdlog::info(audioProvider->test());
 
   audio::async_capture audio {100000};
   audio.init(WHISPER_SAMPLE_RATE, 0);
@@ -59,16 +59,16 @@ int main(void) {
   // Avarage buffer for smoothness
   std::vector<float> avarageBuf(5);
   size_t             avaragePos = 0;
-  float              avarage    = 0;
+  float              avarage = 0;
 
   spdlog::info("2");
 
   // Whisper
   decoder::stream_decoder dec(audio,
                               decoder::stream_decoder_descriptor {
-                                .stepMs        = 1200,
-                                .useGPU        = true,
-                                .printSpecial  = true,
+                                .stepMs = 1200,
+                                .useGPU = true,
+                                .printSpecial = true,
                                 .useTimestamps = true,
                                 .model {"./assets/models/ggml-tiny.en.bin"},
                               });
